@@ -41,6 +41,13 @@ must restore its corresponding private key rather than run provisioning again.
 
 ## Local build on Windows
 
+Keep one maintained checkout and its tools, caches and outputs in a single project
+container. In the `work/lawnchair` layout, load `../tooling/lawnchair-env.ps1` when
+available before building; it sets process-local JDK, SDK, Gradle cache and Android
+user-home paths. Store private signing files outside the checkout, for example
+in the container's `.signing` directory. Do not duplicate SDKs, source archives or
+signing keys for individual builds.
+
 Use JDK 21, the Android SDK required by this checkout, and PowerShell 7:
 
 ```powershell
@@ -91,6 +98,12 @@ application ID must be `app.kyvaith.lawnchair`, and `android:debuggable` must be
 absent or false. Inspect the final merged manifest for the launcher, providers and
 notification/accessibility services. The R8 mapping file is build evidence and
 should be retained for crash diagnosis.
+
+Keep the latest needed APK, its matching R8 mapping, public certificate and small
+verification metadata together outside the checkout. Record the source commit in
+that metadata. Git history supplies the source; obsolete review ZIPs, older APKs,
+installer archives and build logs can be removed after checking they are no
+longer needed. Do not rebuild just to validate disk cleanup.
 
 A valid Release signature does not guarantee a Google Play Protect decision.
 Verify installation of this particular file on the target phone, including the
